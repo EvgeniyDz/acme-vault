@@ -1,0 +1,123 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model User {
+  id String @id @default(cuid())
+  email String @unique
+  name String
+  passwordHash String
+  createdAt DateTime @default(now())
+  rooms DataRoom[]
+  shares Share[] @relation("ShareRecipient")
+  shareBookmarks ShareBookmark[]
+  notifications Notification[] @relation("NotificationRecipient")
+  sentNotifications Notification[] @relation("NotificationActor")
+}
+model DataRoom {
+  id String @id @default(cuid())
+  name String
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  folders Folder[]
+  files FileObject[]
+  shares Share[]
+  @@index([ownerId])
+}
+model Folder {
+  id String @id @default(cuid())
+  name String
+  roomId String
+  room DataRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  parentId String?
+  parent Folder? @relation("FolderTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children Folder[] @relation("FolderTree")
+  files FileObject[]
+  shares Share[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([parentId, name])
+  @@index([roomId, parentId])
+}
+model FileObject {
+  id String @id @default(cuid())
+  name String
+  storageKey String @unique
+  mimeType String
+  size BigInt
+  roomId String
+  room DataRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  folderId String?
+  folder Folder? @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  uploadedById String
+  shares Share[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([folderId, name])
+  @@index([roomId, folderId, name])
+  @@index([roomId, name])
+}
+enum ShareMode {
+  PUBLIC
+  PERMISSIONED
+}
+enum ShareRole {
+  VIEWER
+  EDITOR
+}
+model Share {
+  id String @id @default(cuid())
+  token String @unique @default(uuid())
+  mode ShareMode
+  role ShareRole @default(VIEWER)
+  roomId String?
+  room DataRoom? @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  folderId String?
+  folder Folder? @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  fileId String?
+  file FileObject? @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  recipientEmail String?
+  recipientUserId String?
+  recipientUser User? @relation("ShareRecipient", fields: [recipientUserId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+  expiresAt DateTime?
+  bookmarks ShareBookmark[]
+  notifications Notification[]
+  @@index([recipientEmail, mode])
+  @@index([recipientUserId, mode])
+  @@index([roomId])
+  @@index([folderId])
+  @@index([fileId])
+}
+
+model ShareBookmark {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shareId String
+  share Share @relation(fields: [shareId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@unique([userId, shareId])
+  @@index([userId, createdAt])
+}
+
+model Notification {
+  id String @id @default(cuid())
+  userId String
+  user User @relation("NotificationRecipient", fields: [userId], references: [id], onDelete: Cascade)
+  actorId String
+  actor User @relation("NotificationActor", fields: [actorId], references: [id], onDelete: Cascade)
+  shareId String?
+  share Share? @relation(fields: [shareId], references: [id], onDelete: Cascade)
+  type String
+  title String
+  body String
+  readAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([userId, readAt, createdAt])
+}
