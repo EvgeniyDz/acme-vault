@@ -1,4 +1,4 @@
-# Acme Vault — Data Room MVP
+﻿# Acme Vault — Data Room MVP
 
 A secure, full-stack virtual data room for acquisition due diligence. Owners can organize nested folders, upload and preview PDFs, search, rename, move and delete documents, and grant revocable read-only access through public links or email-restricted shares.
 
@@ -19,18 +19,21 @@ A secure, full-stack virtual data room for acquisition due diligence. Owners can
 
 ## Local setup
 
-Prerequisites: Node.js 20+, npm, and Docker.
+Prerequisites: Docker Desktop (or Docker Engine with Compose) and Node.js/npm for the convenient command below. No local `.env`, manual database setup, or third-party account is required. If Node.js is unavailable, run `docker compose -f docker-compose.local.yml up -d --build` directly.
 
 ```bash
-cp .env.example .env
-docker compose up -d
-npm install
-npm run db:generate
-npm run db:migrate
-npm run dev
+npm run local
 ```
 
-Open `http://localhost:5173`. Vite proxies `/api` to `http://localhost:4000`. PDF uploads are written to `./storage`, which is ignored by Git.
+Open `http://localhost:18091`. The command builds and starts PostgreSQL, API, Nginx frontend, applies Prisma migrations automatically, and creates persistent local volumes.
+
+```bash
+npm run local:logs   # follow API and frontend logs
+npm run local:down   # stop containers, preserve local data
+npm run local:reset  # stop containers and delete local database/files
+```
+
+`local:reset` is destructive. Environment files are only required for production/VPS secrets; use `deploy/production.env.example` there.
 
 Useful checks:
 
@@ -104,3 +107,5 @@ AI was used as an implementation partner to scaffold the monorepo, reason about 
 ## Deliberate MVP limits
 
 PDF only; local-volume blob storage; password auth rather than Google OAuth; read-only shares; no email delivery (the owner copies the generated link); no file version history. Search is included as extra credit. These boundaries keep every visible control functional and the deployment self-contained.
+
+

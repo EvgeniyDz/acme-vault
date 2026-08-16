@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dataroom
+      POSTGRES_USER: dataroom
+      POSTGRES_PASSWORD: dataroom-local
+    volumes: [dataroom_local_postgres:/var/lib/postgresql/data]
+    networks: [dataroom_local]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dataroom -d dataroom"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  api:
+    build: {context: ., dockerfile: apps/api/Dockerfile}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      API_PORT: 4000
+      DATABASE_URL: postgresql://dataroom:dataroom-local@postgres:5432/dataroom
+      JWT_SECRET: local-development-only-secret-not-for-production
+      APP_ORIGIN: http://localhost:18091
+      STORAGE_PATH: /data/files
+      MAX_FILE_SIZE_MB: 50
+    volumes: [dataroom_local_files:/data/files]
+    ports: ["127.0.0.1:18090:4000"]
+    depends_on: {postgres: {condition: service_healthy}}
+    networks: [dataroom_local]
+  web:
+    build: {context: ., dockerfile: apps/web/Dockerfile}
+    restart: unless-stopped
+    ports: ["18091:80"]
+    depends_on: [api]
+    networks: [dataroom_local]
+networks: {dataroom_local: {}}
+volumes:
+  dataroom_local_postgres: {}
+  dataroom_local_files: {}

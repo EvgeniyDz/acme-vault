@@ -1,1 +1,24 @@
-{"name":"acme-data-room","private":true,"workspaces":["apps/*"],"scripts":{"dev":"concurrently -n api,web -c cyan,magenta \"npm run dev -w @dataroom/api\" \"npm run dev -w @dataroom/web\"","build":"npm run build -w @dataroom/api && npm run build -w @dataroom/web","typecheck":"npm run typecheck -w @dataroom/api && npm run typecheck -w @dataroom/web","db:generate":"npm run db:generate -w @dataroom/api","db:migrate":"npm run db:migrate -w @dataroom/api"},"devDependencies":{"concurrently":"^9.2.0"},"engines":{"node":">=20"}}
+{
+  "name": "acme-data-room",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev -w @dataroom/api\" \"npm run dev -w @dataroom/web\"",
+    "build": "npm run build -w @dataroom/api && npm run build -w @dataroom/web",
+    "typecheck": "npm run typecheck -w @dataroom/api && npm run typecheck -w @dataroom/web",
+    "db:generate": "npm run db:generate -w @dataroom/api",
+    "db:migrate": "npm run db:migrate -w @dataroom/api",
+    "local": "docker compose -f docker-compose.local.yml up -d --build",
+    "local:down": "docker compose -f docker-compose.local.yml down",
+    "local:logs": "docker compose -f docker-compose.local.yml logs -f api web",
+    "local:reset": "docker compose -f docker-compose.local.yml down -v"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
