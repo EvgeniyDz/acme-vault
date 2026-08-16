@@ -14,7 +14,7 @@ services:
       timeout: 5s
       retries: 10
   api:
-    build: {context: ., dockerfile: apps/api/Dockerfile}
+    build: { context: ., dockerfile: apps/api/Dockerfile }
     restart: unless-stopped
     environment:
       NODE_ENV: development
@@ -26,15 +26,15 @@ services:
       MAX_FILE_SIZE_MB: 50
     volumes: [dataroom_local_files:/data/files]
     ports: ["127.0.0.1:18090:4000"]
-    depends_on: {postgres: {condition: service_healthy}}
+    depends_on: { postgres: { condition: service_healthy } }
     networks: [dataroom_local]
   web:
-    build: {context: ., dockerfile: apps/web/Dockerfile}
+    build: { context: ., dockerfile: apps/web/Dockerfile }
     restart: unless-stopped
     ports: ["18091:80"]
     depends_on: [api]
     networks: [dataroom_local]
-networks: {dataroom_local: {}}
+networks: { dataroom_local: {} }
 volumes:
   dataroom_local_postgres: {}
   dataroom_local_files: {}

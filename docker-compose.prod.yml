@@ -9,9 +9,16 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
     volumes: [dataroom_prod_postgres:/var/lib/postgresql/data]
     networks: [dataroom_prod]
-    healthcheck: {test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"], interval: 10s, timeout: 5s, retries: 10}
+    healthcheck:
+      {
+        test:
+          ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"],
+        interval: 10s,
+        timeout: 5s,
+        retries: 10,
+      }
   api:
-    build: {context: ., dockerfile: apps/api/Dockerfile}
+    build: { context: ., dockerfile: apps/api/Dockerfile }
     container_name: dataroom-prod-api
     restart: unless-stopped
     environment:
@@ -20,20 +27,21 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-dataroom}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-dataroom}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
       APP_ORIGIN: ${APP_ORIGIN:?Set APP_ORIGIN}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
       STORAGE_PATH: /data/files
       MAX_FILE_SIZE_MB: ${MAX_FILE_SIZE_MB:-100}
     volumes: [dataroom_prod_files:/data/files]
     ports: ["127.0.0.1:${DATA_ROOM_API_PORT:-18090}:4000"]
-    depends_on: {postgres: {condition: service_healthy}}
+    depends_on: { postgres: { condition: service_healthy } }
     networks: [dataroom_prod]
   web:
-    build: {context: ., dockerfile: apps/web/Dockerfile}
+    build: { context: ., dockerfile: apps/web/Dockerfile }
     container_name: dataroom-prod-web
     restart: unless-stopped
     ports: ["${DATA_ROOM_FRONTEND_PORT:-18091}:80"]
     depends_on: [api]
     networks: [dataroom_prod]
-networks: {dataroom_prod: {name: dataroom_prod}}
+networks: { dataroom_prod: { name: dataroom_prod } }
 volumes:
-  dataroom_prod_postgres: {name: dataroom_prod_postgres}
-  dataroom_prod_files: {name: dataroom_prod_files}
+  dataroom_prod_postgres: { name: dataroom_prod_postgres }
+  dataroom_prod_files: { name: dataroom_prod_files }

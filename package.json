@@ -8,15 +8,21 @@
     "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev -w @dataroom/api\" \"npm run dev -w @dataroom/web\"",
     "build": "npm run build -w @dataroom/api && npm run build -w @dataroom/web",
     "typecheck": "npm run typecheck -w @dataroom/api && npm run typecheck -w @dataroom/web",
+    "format": "prettier --write \"apps/**/*.{ts,tsx,css}\" \"scripts/**/*.mjs\" \"*.{json,md,yml}\"",
+    "format:check": "prettier --check \"apps/**/*.{ts,tsx,css}\" \"scripts/**/*.mjs\" \"*.{json,md,yml}\"",
     "db:generate": "npm run db:generate -w @dataroom/api",
     "db:migrate": "npm run db:migrate -w @dataroom/api",
     "local": "docker compose -f docker-compose.local.yml up -d --build",
     "local:down": "docker compose -f docker-compose.local.yml down",
     "local:logs": "docker compose -f docker-compose.local.yml logs -f api web",
-    "local:reset": "docker compose -f docker-compose.local.yml down -v"
+    "local:reset": "docker compose -f docker-compose.local.yml down -v",
+    "deploy": "node scripts/deploy.mjs"
   },
   "devDependencies": {
-    "concurrently": "^9.2.0"
+    "@types/ssh2": "^1.15.5",
+    "concurrently": "^9.2.0",
+    "prettier": "^3.9.6",
+    "ssh2": "^1.17.0"
   },
   "engines": {
     "node": ">=20"

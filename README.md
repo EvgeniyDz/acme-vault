@@ -13,7 +13,7 @@ A secure, full-stack virtual data room for acquisition due diligence. Owners can
 ## Stack
 
 - React 19, TypeScript, Vite, responsive hand-built design system
-- Node.js 22, Express 5, Zod, Prisma
+- Node.js 22, NestJS 11, Prisma, class-validator
 - PostgreSQL 17
 - Nginx, Docker Compose, persistent database and file volumes
 
@@ -44,14 +44,41 @@ npm run build
 
 ## Production / VPS
 
-The production topology mirrors the existing VPS projects: PostgreSQL, API and Nginx frontend are isolated on a Compose network. Only the frontend is publicly bound; API port `18090` binds to localhost for diagnostics. Nginx proxies `/api`, avoiding cross-origin cookie complexity.
+The target Ubuntu VPS is preconfigured in the ignored `deploy/deploy.env`:
 
-1. Copy `deploy/production.env.example` to the ignored `deploy/production.env` on the server.
-2. Point the host Nginx/Cloudflare hostname at port `18091` and enable TLS.
-3. Run `scripts/deploy-vps.example.sh`, or copy it to the ignored `scripts/deploy-vps.local.sh` and customize it.
-4. Back up both named volumes: `dataroom_prod_postgres` and `dataroom_prod_files`.
+- host: `185.237.206.34`;
+- project: `acme-data-room`;
+- directory: `/opt/acme-data-room`;
+- public URL: `http://185.237.206.34:18091`;
+- API diagnostic port: `127.0.0.1:18090`.
 
-Repository secrets belong in GitHub Secrets. For a future manually-triggered workflow, store the full env file as `DATA_ROOM_PRODUCTION_ENV`, plus VPS host/user/SSH key. No automatic deployment is included by design.
+Port 80 already serves another website, so Data Room deliberately uses port 18091 until a dedicated domain and HTTPS reverse proxy are configured.
+
+Fill only the SSH credentials in `deploy/deploy.env`:
+
+```dotenv
+SSH_USER=root
+SSH_PASSWORD=your-vps-password
+```
+
+Alternatively, leave `SSH_PASSWORD` blank and set an SSH key path relative to the repository or as an absolute path:
+
+```dotenv
+SSH_USER=deploy
+SSH_KEY_PATH=C:/Users/you/.ssh/id_ed25519
+```
+
+Then deploy from the project root:
+
+```bash
+npm run deploy
+```
+
+The command creates a clean source archive, connects over SSH/SFTP, installs Docker on Ubuntu when missing, uploads the production environment, deploys into `/opt/acme-data-room`, applies Prisma migrations, builds/restarts containers, opens port 18091 in UFW when active, and prints container status. Application secrets are already randomly generated in the ignored env file.
+
+The current IP-only HTTP deployment uses `COOKIE_SECURE=false`. After assigning a domain and TLS, change `APP_ORIGIN` to the HTTPS URL and set `COOKIE_SECURE=true`.
+
+Production data lives in `dataroom_prod_postgres` and `dataroom_prod_files`; back up both volumes. Never commit `deploy/deploy.env` or `deploy/production.env`.
 
 ## Data model / ERD
 
@@ -107,5 +134,3 @@ AI was used as an implementation partner to scaffold the monorepo, reason about 
 ## Deliberate MVP limits
 
 PDF only; local-volume blob storage; password auth rather than Google OAuth; read-only shares; no email delivery (the owner copies the generated link); no file version history. Search is included as extra credit. These boundaries keep every visible control functional and the deployment self-contained.
-
-

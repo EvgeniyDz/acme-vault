@@ -6,11 +6,13 @@ dist/
 apps/*/.env
 storage/
 coverage/
+*.tsbuildinfo
 *.log
 .DS_Store
 .idea/
 .vscode/
 .implementation.md
 deploy/production.env
+deploy/deploy.env
+.deploy-tmp/
 scripts/deploy-vps.local.sh
-
